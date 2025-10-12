@@ -1,5 +1,8 @@
 package taco.board.view.service;
 
+import taco.board.common.event.EventType;
+import taco.board.common.event.payload.ArticleViewedEventPayload;
+import taco.board.common.outboxmessagerelay.OutboxEventPublisher;
 import taco.board.view.entity.ArticleViewCount;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -9,6 +12,7 @@ import taco.board.view.repository.ArticleViewCountBackUpRepository;
 @Component
 @RequiredArgsConstructor
 public class ArticleViewCountBackUpProcessor {
+	private final OutboxEventPublisher outboxEventPublisher;
     private final ArticleViewCountBackUpRepository articleViewCountBackUpRepository;
 
     @Transactional
@@ -20,5 +24,14 @@ public class ArticleViewCountBackUpProcessor {
                         () -> articleViewCountBackUpRepository.save(ArticleViewCount.init(articleId, viewCount))
                     );
         }
+
+		outboxEventPublisher.publish(
+				EventType.ARTICLE_VIEWED,
+				ArticleViewedEventPayload.builder()
+						.articleId(articleId)
+						.articleViewCount(viewCount)
+						.build(),
+				articleId
+		);
     }
 }
