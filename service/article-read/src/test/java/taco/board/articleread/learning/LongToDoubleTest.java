@@ -1,4 +1,4 @@
-package taco.board.hotarticle.learning;
+package taco.board.articleread.learning;
 
 import org.junit.jupiter.api.Test;
 
